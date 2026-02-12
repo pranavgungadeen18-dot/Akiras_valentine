@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Akira ❤️</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI', sans-serif;
+    overflow:hidden;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    color:white;
+    position:relative;
+}
+
+/* Background */
+body::before{
+    content:"";
+    position:absolute;
+    width:110%;
+    height:110%;
+    background:url("us.jpg") center/cover no-repeat;
+    filter:blur(30px) brightness(0.6);
+    animation:slowZoom 20s infinite alternate ease-in-out;
+    z-index:-3;
+}
+
+@keyframes slowZoom{
+    0%{transform:scale(1);}
+    100%{transform:scale(1.1);}
+}
+
+body::after{
+    content:"";
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:linear-gradient(45deg,#ff758c,#ff7eb3,#ffb199);
+    opacity:0.45;
+    z-index:-2;
+}
+
+/* Fade overlay */
+#fade{
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:black;
+    opacity:0;
+    pointer-events:none;
+    transition:1s;
+    z-index:50;
+}
+
+input{
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    text-align:center;
+}
+
+button{
+    padding:12px 22px;
+    border:none;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{ transform:scale(1.05); }
+
+#main{ display:none; }
+
+.bouquet{
+    font-size:260px;
+    cursor:pointer;
+    animation:float 3s ease-in-out infinite;
+}
+
+@keyframes float{
+    0%{transform:translateY(0);}
+    50%{transform:translateY(-25px);}
+    100%{transform:translateY(0);}
+}
+
+#question{ display:none; }
+
+.questionText{
+    font-size:34px;
+    margin-bottom:20px;
+}
+
+.yes{ background:#e63946; color:white; }
+.no{ background:#ccc; color:#333; position:relative; }
+
+.envelope{
+    width:550px;
+    height:380px;
+    background:white;
+    margin:auto;
+    position:relative;
+    transform:scale(0);
+    transition:1s;
+    border-radius:20px;
+    box-shadow:0 35px 90px rgba(0,0,0,0.7);
+    cursor:pointer;
+}
+
+.flap{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:#ffd6e0;
+    clip-path:polygon(0 0,50% 60%,100% 0);
+    transform-origin:top;
+    transition:1.3s;
+}
+
+.letter{
+    position:absolute;
+    width:470px;
+    background:white;
+    padding:30px;
+    border-radius:16px;
+    top:50px;
+    left:40px;
+    transform:translateY(300px);
+    transition:1.3s;
+    opacity:0;
+    color:#333;
+}
+
+.open .flap{ transform:rotateX(180deg); }
+.open .letter{
+    transform:translateY(-240px);
+    opacity:1;
+}
+
+.photo{
+    width:70%;
+    max-width:250px;
+    border-radius:12px;
+    margin:15px auto 0;
+    display:block;
+}
+
+.hiddenMessage{
+    margin-top:20px;
+    font-weight:bold;
+    color:#e63946;
+    opacity:0;
+    transition:2s;
+}
+
+.showHidden{
+    opacity:1;
+}
+
+/* Hearts */
+.heart{
+    position:absolute;
+    bottom:-20px;
+    font-size:20px;
+    animation:rise linear infinite;
+    opacity:0.6;
+}
+@keyframes rise{
+    0%{transform:translateY(0);}
+    100%{transform:translateY(-110vh);}
+}
+</style>
+</head>
+
+<body>
+
+<div id="fade"></div>
+
+<div id="lockScreen">
+    <h2>Answer this first ❤️</h2>
+    <p><i>Who do you love the most?</i></p>
+    <input type="password" id="password">
+    <br><br>
+    <button onclick="checkPassword()">Enter</button>
+</div>
+
+<div id="main">
+
+<div class="bouquet" onclick="showQuestion()">💐</div>
+
+<div id="question">
+    <div class="questionText">
+        Akira, will you be my Valentine? ❤️
+    </div>
+    <button class="yes" onclick="showEnvelope()">Yes ❤️</button>
+    <button class="no" id="noBtn">No 😢</button>
+</div>
+
+<div class="envelope" id="envelope" onclick="openEnvelope()">
+    <div class="flap"></div>
+    <div class="letter">
+        <h2>My Dearest Akira ❤️</h2>
+        <p id="typing"></p>
+        <img src="us.jpg" class="photo">
+        <div class="hiddenMessage" id="hiddenMsg">
+            I would choose you in every lifetime. ❤️
+        </div>
+        <p style="margin-top:15px;">
+            Forever yours,<br>
+            <strong>Pranav ❤️</strong>
+        </p>
+    </div>
+</div>
+
+</div>
+
+<audio id="music">
+    <source src="paper-rings.mp3" type="audio/mp3">
+</audio>
+
+<audio id="heartbeat">
+    <source src="heartbeat.mp3" type="audio/mp3">
+</audio>
+
+<script>
+
+function checkPassword(){
+    const input = document.getElementById("password").value.toLowerCase().trim();
+    if(input === "pranav"){
+        document.getElementById("lockScreen").style.display="none";
+        document.getElementById("main").style.display="block";
+        createHearts();
+    } else {
+        alert("Hmm... try again ❤️");
+    }
+}
+
+/* HEARTBEAT BEFORE QUESTION */
+function showQuestion(){
+    document.querySelector(".bouquet").style.display="none";
+    document.getElementById("heartbeat").play();
+    setTimeout(()=>{
+        document.getElementById("question").style.display="block";
+    },1500);
+}
+
+/* FADE TO BLACK BEFORE ENVELOPE */
+function showEnvelope(){
+    const fade=document.getElementById("fade");
+    fade.style.opacity="1";
+    setTimeout(()=>{
+        document.getElementById("question").style.display="none";
+        document.getElementById("envelope").style.transform="scale(1)";
+        fade.style.opacity="0";
+    },1000);
+}
+
+let opened=false;
+function openEnvelope(){
+    if(opened) return;
+    opened=true;
+    const envelope=document.getElementById("envelope");
+    envelope.classList.add("open");
+    typeWriter();
+    document.getElementById("music").play();
+
+    /* Hidden message after 30 seconds */
+    setTimeout(()=>{
+        document.getElementById("hiddenMsg").classList.add("showHidden");
+    },30000);
+}
+
+const message = `Three years ago we went mini golfing.
+I had no idea that day would change my life forever.
+
+Even though long distance sucks sometimes,
+and I hate that I can’t just see you whenever I want,
+it’s never changed how sure I am about us.
+
+I can’t wait to see you again.
+To hug you properly.
+To laugh in the same room.
+To exist next to you in real life.
+
+And when I see you,
+I promise I’ll get you real flowers…
+not just digital ones. 💐
+
+You are my best friend,
+my favourite person,
+and the love of my life.
+
+I choose you.
+Every single day. ❤️`;
+
+let i=0;
+function typeWriter(){
+    if(i < message.length){
+        document.getElementById("typing").innerHTML += message.charAt(i);
+        i++;
+        setTimeout(typeWriter,35);
+    }
+}
+
+function createHearts(){
+    for(let i=0;i<30;i++){
+        const heart=document.createElement("div");
+        heart.className="heart";
+        heart.innerHTML="❤️";
+        heart.style.left=Math.random()*100+"vw";
+        heart.style.animationDuration=(6+Math.random()*5)+"s";
+        document.body.appendChild(heart);
+    }
+}
+
+const noBtn=document.getElementById("noBtn");
+noBtn.addEventListener("mouseover",()=>{
+    noBtn.style.position="absolute";
+    noBtn.style.left=Math.random()*400+"px";
+    noBtn.style.top=Math.random()*200+"px";
+});
+
+</script>
+
+</body>
+</html>
